@@ -204,8 +204,8 @@ export const mount = (el) => {
       const icon = step.querySelector(".wf-step-icon");
       step.dataset.state = "pending";
       icon.textContent = SIM_STEPS[i].icon;
-      step.style.borderColor = "var(--color-surface-border)";
-      step.style.background = "var(--color-white)";
+      step.style.removeProperty("border-color");
+      step.style.removeProperty("background");
       const arrow = step.querySelector(".wf-arrow");
       if (arrow) {
         arrow.classList.remove("is-filled");
@@ -297,4 +297,5 @@ export const mount = (el) => {
     btnFail.disabled = false;
     btnReset.disabled = false;
   });
+
 };

@@ -1,6 +1,5 @@
 // Slide 15 — Branch & Approval (PRD SLIDE 15)
 // Flow: Feature Branch → Pull Request → CI Test → Peer Review → Approval → Merge Main.
-import { createSim } from "../js/sim.js";
 
 export const id = "branch-approval";
 export const order = 15;
@@ -15,12 +14,6 @@ const STEPS = [
   { no: "06", name: "Merge ke main", role: "Integrasi", desc: "Setelah semua pemeriksaan dan approval terpenuhi, gabungkan perubahan ke main.", why: "Branch utama tetap menjadi versi bersama yang stabil." },
 ];
 
-const CI_CHECKS = [
-  { name: "Lint", desc: "Aturan dan gaya kode" },
-  { name: "Unit test", desc: "Fungsi utama aplikasi" },
-  { name: "Build", desc: "Artifact dapat dibuat" },
-];
-
 export const render = () => `
   <div class="slide-content" style="height:100%;display:flex;flex-direction:column;gap:var(--space-2);">
     <div class="slide-head" style="flex-shrink:0;">
@@ -31,7 +24,10 @@ export const render = () => `
 
     <div class="git-wrap" style="flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:var(--space-2);overflow:hidden;">
       <div class="git-diagram-panel">
-        <div class="git-section-label"><span>1</span> Jalur perubahan: feature/* → main</div>
+        <div class="git-section-label">
+          <span>1</span> Jalur perubahan: feature/* → main
+          <button class="git-motion-toggle" id="btnMotion" type="button" aria-pressed="false">Jalankan alur</button>
+        </div>
         <div class="git-diagram" id="gitDiagram" data-gate-open="false">
           <div class="git-feature-label"><code>feature/*</code><span>branch kerja</span></div>
           <svg class="git-route-svg" viewBox="0 0 1000 280" preserveAspectRatio="none" aria-hidden="true">
@@ -50,12 +46,7 @@ export const render = () => `
             <path class="git-route-feature" d="M 100 210 C 100 148 100 132 100 70 H 900" marker-end="url(#gitArrowFeature)"></path>
             <path class="git-route-flow" d="M 100 210 C 100 148 100 132 100 70 H 900"></path>
             <path class="git-route-gate" d="M 900 70 C 900 120 900 160 900 210" marker-end="url(#gitArrowMerge)"></path>
-            <circle class="git-route-runner" r="6">
-              <animateMotion dur="5s" repeatCount="indefinite" path="M 100 210 C 100 148 100 132 100 70 H 900"></animateMotion>
-            </circle>
-            <circle class="git-route-runner git-route-runner-merge" r="6">
-              <animateMotion dur="1.5s" repeatCount="indefinite" path="M 900 70 C 900 120 900 160 900 210"></animateMotion>
-            </circle>
+            <circle class="git-route-runner" cx="100" cy="70" r="7"></circle>
           </svg>
           <div class="git-lane git-lane-feature" role="list" aria-label="Tahap pada feature branch">
             ${STEPS.slice(0, 5).map((s, i) => `
@@ -81,28 +72,9 @@ export const render = () => `
           <div class="git-detail-label">2. Fungsi tahap yang dipilih</div>
           <div id="detailContent">${stepHtml("01", false)}</div>
         </div>
-        <div class="ci-checks">
-          <div class="ci-title">3. Jalankan CI checks</div>
-          <div class="ci-check-list" role="list" aria-label="Status pemeriksaan CI">
-            ${CI_CHECKS.map((check, i) => `
-              <div class="ci-check" id="ci-check-${i}" data-ci-state="pending" role="listitem">
-                <span class="ci-check-number">${i + 1}</span>
-                <span class="ci-check-copy"><strong>${check.name}</strong><small>${check.desc}</small></span>
-                <span class="ci-check-result">Menunggu</span>
-              </div>
-            `).join("")}
-          </div>
-          <div class="ci-controls">
-            <button class="btn btn-primary" id="btnRunChecks" type="button">Run tests</button>
-            <button class="btn btn-secondary" id="btnFailChecks" type="button">Simulasi gagal</button>
-            <button class="btn btn-secondary" id="btnPauseChecks" type="button" disabled>Pause</button>
-            <button class="btn btn-secondary" id="btnResetChecks" type="button">Reset</button>
-          </div>
-          <div id="ciStatus" role="status" aria-live="polite">Siap menjalankan pemeriksaan.</div>
-        </div>
         <div class="gate-control">
-          <div class="gate-title">4. Gate approval</div>
-          <p>Syarat merge: CI lulus dan reviewer memberi approval.</p>
+          <div class="gate-title">3. Gate approval</div>
+          <p>Merge ke <code>main</code> tertahan sampai reviewer memberi approval.</p>
           <button class="btn btn-primary" id="btnGate" type="button" aria-pressed="false">Berikan approval</button>
           <span id="gateState" role="status">Menunggu approval — merge diblokir.</span>
         </div>
@@ -148,20 +120,55 @@ export const mount = (el) => {
   const content = el.querySelector("#detailContent");
   const nodes = [...el.querySelectorAll(".git-node")];
   const diagram = el.querySelector("#gitDiagram");
+  const runner = diagram.querySelector(".git-route-runner");
   const btnGate = el.querySelector("#btnGate");
+  const btnMotion = el.querySelector("#btnMotion");
   const gateState = el.querySelector("#gateState");
-  const checkNodes = CI_CHECKS.map((_, i) => el.querySelector(`#ci-check-${i}`));
-  const ciStatus = el.querySelector("#ciStatus");
-  const btnRunChecks = el.querySelector("#btnRunChecks");
-  const btnFailChecks = el.querySelector("#btnFailChecks");
-  const btnPauseChecks = el.querySelector("#btnPauseChecks");
-  const btnResetChecks = el.querySelector("#btnResetChecks");
-  const checkState = CI_CHECKS.map(() => "pending");
+  let motionEnabled = true;
   let gateOpen = false;
-  let ciPassed = false;
-  let failAt = null;
   let selectedStep = "01";
-  let ciSim;
+  let flowIndex = 0;
+  let flowTimer = null;
+
+  const stopFlow = () => {
+    clearTimeout(flowTimer);
+    flowTimer = null;
+    nodes.forEach((node) => node.classList.remove("is-flowing", "is-flowed"));
+  };
+
+  const syncFlow = () => {
+    stopFlow();
+    flowIndex = 0;
+    if (!motionEnabled || !diagram.isConnected) return;
+
+    const stepCount = gateOpen ? nodes.length : nodes.length - 1;
+    const advanceFlow = () => {
+      if (!motionEnabled || !diagram.isConnected) {
+        stopFlow();
+        return;
+      }
+      nodes.forEach((node, index) => {
+        node.classList.toggle("is-flowing", index === flowIndex);
+        node.classList.toggle("is-flowed", index < flowIndex);
+      });
+      const runnerPosition = flowIndex < 5
+        ? { x: 100 + flowIndex * 200, y: 70 }
+        : { x: 900, y: 210 };
+      runner.setAttribute("cx", String(runnerPosition.x));
+      runner.setAttribute("cy", String(runnerPosition.y));
+      flowIndex = (flowIndex + 1) % stepCount;
+      flowTimer = setTimeout(advanceFlow, 800);
+    };
+
+    advanceFlow();
+  };
+
+  const updateMotion = () => {
+    diagram.classList.toggle("motion-enabled", motionEnabled);
+    btnMotion.textContent = motionEnabled ? "Jeda animasi" : "Jalankan alur";
+    btnMotion.setAttribute("aria-pressed", String(motionEnabled));
+    syncFlow();
+  };
 
   const showStep = (no) => {
     selectedStep = no;
@@ -173,34 +180,16 @@ export const mount = (el) => {
     content.innerHTML = stepHtml(no, gateOpen);
   };
 
-  const paintChecks = () => {
-    checkNodes.forEach((node, i) => {
-      const state = checkState[i];
-      node.dataset.ciState = state;
-      node.querySelector(".ci-check-result").textContent =
-        state === "running" ? "Berjalan" :
-          state === "success" ? "Lulus" :
-            state === "failed" ? "Gagal" :
-              state === "skipped" ? "Dilewati" : "Menunggu";
-    });
-  };
-
   const updateGate = () => {
     const mergeNode = el.querySelector("#gn-06");
     const mergeState = mergeNode.querySelector(".git-step-state");
-    btnGate.textContent = gateOpen ? "Cabut approval" : "Setujui & buka gate";
-    btnGate.disabled = !ciPassed && !gateOpen;
-    btnGate.title = ciPassed ? "" : "Jalankan CI checks sampai lulus terlebih dahulu.";
+    btnGate.textContent = gateOpen ? "Batalkan approval" : "Berikan approval";
     btnGate.classList.toggle("btn-primary", !gateOpen);
     btnGate.classList.toggle("btn-secondary", gateOpen);
     btnGate.setAttribute("aria-pressed", String(gateOpen));
     gateState.textContent = gateOpen
-      ? "CI lulus + approval diberikan — merge diizinkan."
-      : checkState.includes("failed")
-        ? "CI gagal — merge tetap diblokir."
-        : ciPassed
-          ? "CI lulus — menunggu approval reviewer."
-          : "Menunggu CI lulus — merge diblokir.";
+      ? "Approval diberikan — merge ke main diizinkan."
+      : "Menunggu approval — merge diblokir.";
     gateState.style.color = gateOpen ? "var(--color-success-dark)" : "var(--color-danger)";
     diagram.classList.toggle("gate-open", gateOpen);
     diagram.dataset.gateOpen = String(gateOpen);
@@ -212,75 +201,6 @@ export const mount = (el) => {
     }
   };
 
-  const setSimButtons = (status) => {
-    const busy = status === "running" || status === "paused";
-    btnRunChecks.disabled = busy;
-    btnFailChecks.disabled = busy;
-    btnPauseChecks.disabled = !busy;
-    btnPauseChecks.textContent = status === "paused" ? "Resume" : "Pause";
-    btnResetChecks.disabled = busy;
-  };
-
-  const simSteps = CI_CHECKS.flatMap((_, i) => [
-    { type: "run", i, ms: 500 },
-    { type: "end", i, ms: 350 },
-  ]);
-  ciSim = createSim({
-    steps: simSteps,
-    onStatus: setSimButtons,
-    onStep: (step) => {
-      const check = CI_CHECKS[step.i];
-      if (step.type === "run") {
-        checkState[step.i] = "running";
-        ciStatus.textContent = `Menjalankan ${check.name}…`;
-        paintChecks();
-        return;
-      }
-      if (failAt === step.i) {
-        checkState[step.i] = "failed";
-        for (let i = step.i + 1; i < checkState.length; i++) checkState[i] = "skipped";
-        ciPassed = false;
-        gateOpen = false;
-        ciStatus.textContent = `${check.name} gagal. Pemeriksaan berikutnya dilewati.`;
-        paintChecks();
-        updateGate();
-        return "halt";
-      }
-      checkState[step.i] = "success";
-      ciStatus.textContent = `${check.name} lulus.`;
-      paintChecks();
-    },
-    onDone: (haltStep) => {
-      if (haltStep) return;
-      ciPassed = true;
-      gateOpen = false;
-      ciStatus.textContent = "Semua CI checks lulus. Approval reviewer masih diperlukan.";
-      updateGate();
-    },
-  });
-
-  const startChecks = (failureIndex = null) => {
-    failAt = failureIndex;
-    ciPassed = false;
-    gateOpen = false;
-    checkState.fill("pending");
-    ciStatus.textContent = "Menjalankan pemeriksaan CI…";
-    paintChecks();
-    updateGate();
-    ciSim.start();
-  };
-
-  const resetChecks = () => {
-    ciSim.reset();
-    failAt = null;
-    ciPassed = false;
-    gateOpen = false;
-    checkState.fill("pending");
-    ciStatus.textContent = "Siap menjalankan pemeriksaan.";
-    paintChecks();
-    updateGate();
-  };
-
   nodes.forEach((node) => {
     node.addEventListener("click", () => {
       showStep(node.dataset.step);
@@ -288,21 +208,17 @@ export const mount = (el) => {
   });
 
   btnGate.addEventListener("click", () => {
-    if (!ciPassed) return;
     gateOpen = !gateOpen;
     updateGate();
+    syncFlow();
   });
 
-  btnRunChecks.addEventListener("click", () => startChecks());
-  btnFailChecks.addEventListener("click", () => startChecks(1));
-  btnPauseChecks.addEventListener("click", () => {
-    const resuming = ciSim.status === "paused";
-    ciSim.toggle();
-    ciStatus.textContent = resuming ? "CI checks dilanjutkan." : "CI checks dijeda.";
+  btnMotion.addEventListener("click", () => {
+    motionEnabled = !motionEnabled;
+    updateMotion();
   });
-  btnResetChecks.addEventListener("click", resetChecks);
 
-  paintChecks();
+  updateMotion();
   updateGate();
   showStep("01");
 };

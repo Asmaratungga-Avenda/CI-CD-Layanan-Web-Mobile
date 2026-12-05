@@ -1,0 +1,8 @@
+- [Project Identity](memory/project-identity.md) — Kelompok 4, Pertemuan 12, Sistem Terdistribusi, ITSK RS dr. Soepraoen Malang
+- [Color Tokens](memory/color-tokens.md) — PRD design token palette
+- [Slide Index](memory/slide-index.md) — All 24 slides
+- [Requirements](memory/requirements.md) — Functional and non-functional requirements
+- [Slide 12.js fixed](memory/slide-12-js-fixed.md) — Repaired broken slide-12.js structure
+- [Slide 20.js reviewed](memory/slide-20-js-reviewed.md) — Verified failure scenario/rollback simulation
+- [Slide 21.js hover added](memory/slide-21-hover-added.md) — Added hover interactions via mount()
+- [Motion stagger applied](memory/motion-stagger-applied.md) — Staggered reveal activated globally in app.js

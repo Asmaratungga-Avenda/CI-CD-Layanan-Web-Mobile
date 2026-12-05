@@ -1,0 +1,80 @@
+/* Responsive — PRD 3.1, 6.1 */
+
+@media (max-width: 1024px) {
+  .stage {
+    padding-bottom: 48px;
+  }
+
+  .slide {
+    padding: var(--space-3);
+  }
+
+  .nav {
+    padding: 0 var(--space-3);
+    height: 48px;
+  }
+
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .progress-wrap {
+    width: 160px;
+  }
+}
+
+@media (max-width: 768px) {
+  .stage {
+    padding-bottom: 44px;
+  }
+
+  .slide {
+    padding: var(--space-2);
+  }
+
+  .nav {
+    height: 44px;
+    padding: 0 var(--space-2);
+  }
+
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-center {
+    display: none; /* hide counter/progress on very small, keep nav buttons */
+  }
+
+  .slide-content {
+    padding: 0;
+  }
+
+  .toc-panel,
+  .help-panel,
+  .modal-panel {
+    margin: var(--space-2);
+    max-height: 90vh;
+  }
+
+  .toc-list {
+    grid-template-columns: 1fr;
+    max-height: calc(90vh - 132px);
+  }
+
+  .text-display {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+
+  .text-slide-title {
+    font-size: clamp(1.5rem, 5vw, 2rem);
+  }
+}
+
+/* Landscape orientation preference for projection */
+@media (max-aspect-ratio: 16 / 9) {
+  .stage {
+    /* When screen is taller than 16:9, letterbox naturally via centering */
+  }
+}

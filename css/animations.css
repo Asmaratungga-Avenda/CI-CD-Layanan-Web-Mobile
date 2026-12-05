@@ -1,0 +1,117 @@
+/* Animations — PRD 3.3, 5.4 */
+
+/* Slide fade transition */
+.slide {
+  animation: none;
+}
+
+.slide.current {
+  animation: fadeIn var(--duration-base) var(--ease-standard);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reveal utilities */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal.stagger {
+  transition-delay: var(--stagger-delay, 0ms);
+}
+
+/* Pulse for active pipeline nodes */
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 155, 232, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(76, 155, 232, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 155, 232, 0);
+  }
+}
+
+.pulse {
+  animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Success checkmark */
+.checkmark {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+  stroke: var(--color-white);
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  box-shadow: inset 0 0 0 var(--color-white);
+  animation: checkFill 0.4s var(--ease-standard) forwards;
+}
+
+.checkmark__check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkStroke 0.6s var(--ease-standard) forwards;
+}
+
+@keyframes checkFill {
+  0% {
+    box-shadow: inset 0 0 0 0 var(--color-white);
+  }
+  100% {
+    box-shadow: inset 0 0 0 24px var(--color-white);
+  }
+}
+
+@keyframes checkStroke {
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Modal open */
+@keyframes modalOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Subtle float for decorative elements (respects reduced motion) */
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.float-gentle {
+  animation: gentleFloat 6s ease-in-out infinite;
+}

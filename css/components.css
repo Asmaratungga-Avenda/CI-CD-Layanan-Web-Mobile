@@ -1,0 +1,166 @@
+/* Components — PRD 5.3 */
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+  border: 1px solid transparent;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-dark);
+  border-color: var(--color-surface-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #EEF2F7;
+  border-color: var(--color-primary-light);
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-border);
+  color: var(--color-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--color-primary-light);
+  color: var(--color-white);
+  border-color: var(--color-primary-light);
+}
+
+/* Section divider badge */
+.section-divider {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+}
+
+.section-number {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(4rem, 12vw, 8rem);
+  line-height: 1;
+  color: rgba(37, 99, 235, 0.12);
+  margin-bottom: var(--space-2);
+}
+
+.section-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--color-dark);
+}
+
+.section-subtitle {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: var(--color-slate);
+  margin-top: var(--space-2);
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Cards — only where PRD allows (specific diagrams, not everywhere) */
+.card {
+  background: var(--color-white);
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Kbd */
+kbd {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--color-dark);
+  color: var(--color-white);
+  padding: 0.2em 0.5em;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.05em;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge--pending {
+  background: rgba(233, 161, 59, 0.15);
+  color: #B07615;
+}
+
+.status-badge--running {
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--color-primary-dark);
+}
+
+.status-badge--success {
+  background: rgba(34, 160, 107, 0.15);
+  color: var(--color-success-dark);
+}
+
+.status-badge--failed {
+  background: rgba(201, 79, 79, 0.15);
+  color: var(--color-danger);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}

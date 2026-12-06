@@ -72,6 +72,19 @@ const bindKeyboard = () => {
         e.preventDefault();
         prev();
         break;
+      case "ArrowUp":
+      case "ArrowDown": {
+        const slide = document.querySelector(".slide.current");
+        const scrollTarget = slide?.querySelector(".slide-content") || slide || window;
+        if (scrollTarget && typeof scrollTarget.scrollBy === "function") {
+          e.preventDefault();
+          scrollTarget.scrollBy({
+            top: e.key === "ArrowDown" ? 120 : -120,
+            behavior: "smooth",
+          });
+        }
+        break;
+      }
       case "Home":
         e.preventDefault();
         goTo(0);

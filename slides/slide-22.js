@@ -63,23 +63,23 @@ const QUESTIONS = [
 ];
 
 export const render = () => `
-  <div class="slide-content" style="height:100%;display:flex;flex-direction:column;gap:var(--space-3);">
+  <div class="slide-content quiz-slide-content" style="height:100%;display:flex;flex-direction:column;gap:var(--space-3);">
     <div class="slide-head" style="flex-shrink:0;">
       <h2 class="text-slide-title">Interactive Quiz</h2>
-      <p class="text-caption" style="color:var(--color-dark-muted);">Lima soal sesuai materi sumber. Jawaban dan kunci ditampilkan setelah Anda menjawab.</p>
+      <p class="text-caption" style="color:var(--color-dark-muted);">Lima soal CI/CD. Pilihan jawaban diacak dan pembahasan muncul setelah setiap jawaban.</p>
     </div>
 
-    <div class="quiz-wrap" id="quizWrap" style="flex:1;display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;">
+    <div class="quiz-wrap" id="quizWrap" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;">
       <!-- Quiz start screen -->
-      <div class="quiz-screen" id="quizStart" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;">
+      <div class="quiz-screen quiz-start" id="quizStart" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;">
         <div class="text-display" style="color:var(--color-primary);">Kuis CI/CD</div>
         <p class="text-body" style="margin-top:var(--space-3);max-width:560px;">Siap menguji pemahaman Anda tentang materi CI/CD? Jawablah lima soal berikut dan lihat skor Anda.</p>
         <button class="btn btn-primary" id="btnQuizStart" type="button" style="margin-top:var(--space-4);padding:0.9rem 2rem;">Mulai Kuis</button>
       </div>
 
       <!-- Question screen (built dynamically) -->
-      <div class="quiz-screen" id="quizQuestion" hidden style="display:flex;flex-direction:column;gap:var(--space-3);height:100%;overflow-y:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="quiz-screen quiz-question" id="quizQuestion" hidden style="display:flex;flex-direction:column;gap:var(--space-3);min-height:100%;overflow-y:auto;">
+        <div class="quiz-progress-row" style="display:flex;justify-content:space-between;align-items:center;">
           <div class="text-caption" style="color:var(--color-dark-muted);">Soal <span id="qNum">1</span> dari <span id="qTotal">5</span></div>
           <div class="progress-wrap" style="width:140px;">
             <div class="progress-track">
@@ -87,14 +87,18 @@ export const render = () => `
             </div>
           </div>
         </div>
-        <div class="q-card card reveal visible" style="flex:1;padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;">
+        <div class="q-card card reveal visible" style="padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);">
           <h3 class="text-slide-title" id="qText" style="margin:0;"></h3>
-          <div id="qOptions" style="display:flex;flex-direction:column;gap:var(--space-2);"></div>
-        </div>
-        <div class="q-feedback" id="qFeedback" hidden style="display:flex;flex-direction:column;gap:var(--space-2);">
-          <div id="qFeedbackIcon" style="font-size:2rem;"></div>
-          <div id="qFeedbackText" class="text-body"></div>
-          <button class="btn btn-primary" id="btnQNext" type="button">Berikutnya</button>
+          <div id="qOptions" class="q-options" style="display:flex;flex-direction:column;gap:var(--space-2);"></div>
+          <div class="q-feedback" id="qFeedback" hidden role="status" aria-live="polite">
+            <div class="q-feedback-heading">
+              <span id="qFeedbackIcon" class="q-feedback-icon" aria-hidden="true"></span>
+              <strong id="qFeedbackStatus"></strong>
+            </div>
+            <div id="qFeedbackAnswer" class="q-feedback-answer"></div>
+            <p id="qFeedbackText" class="text-body q-feedback-explanation"></p>
+          </div>
+          <button class="btn btn-primary" id="btnQNext" type="button" hidden>Berikutnya</button>
         </div>
       </div>
 
@@ -117,9 +121,8 @@ export const mount = (el) => {
   let currentQ = 0;
   let score = 0;
   let answered = false;
-  let userAnswers = [];
+  let currentOptions = [];
 
-  const wrap = el.querySelector("#quizWrap");
   const startScreen = el.querySelector("#quizStart");
   const qScreen = el.querySelector("#quizQuestion");
   const rScreen = el.querySelector("#quizResult");
@@ -135,6 +138,8 @@ export const mount = (el) => {
   const qOptions = el.querySelector("#qOptions");
   const qFeedback = el.querySelector("#qFeedback");
   const qFeedbackIcon = el.querySelector("#qFeedbackIcon");
+  const qFeedbackStatus = el.querySelector("#qFeedbackStatus");
+  const qFeedbackAnswer = el.querySelector("#qFeedbackAnswer");
   const qFeedbackText = el.querySelector("#qFeedbackText");
   const btnQNext = el.querySelector("#btnQNext");
 
@@ -147,7 +152,6 @@ export const mount = (el) => {
     currentQ = 0;
     score = 0;
     answered = false;
-    userAnswers = [];
     startScreen.hidden = true;
     qScreen.hidden = false;
     rScreen.hidden = true;
@@ -158,7 +162,6 @@ export const mount = (el) => {
     currentQ = 0;
     score = 0;
     answered = false;
-    userAnswers = [];
     startScreen.hidden = false;
     qScreen.hidden = true;
     rScreen.hidden = true;
@@ -168,7 +171,7 @@ export const mount = (el) => {
     startScreen.hidden = false;
     qScreen.hidden = true;
     rScreen.hidden = true;
-    currentQ = 0; score = 0; answered = false; userAnswers = [];
+    currentQ = 0; score = 0; answered = false;
   });
 
   btnQNext.addEventListener("click", () => {
@@ -182,6 +185,12 @@ export const mount = (el) => {
 
   const renderQuestion = () => {
     const q = QUESTIONS[currentQ];
+    currentOptions = q.options
+      .map((text, index) => ({ text, isCorrect: index === q.answer }));
+    for (let i = currentOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [currentOptions[i], currentOptions[j]] = [currentOptions[j], currentOptions[i]];
+    }
     qNum.textContent = currentQ + 1;
     qTotal.textContent = QUESTIONS.length;
     qProgress.style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
@@ -191,41 +200,45 @@ export const mount = (el) => {
     answered = false;
     btnQNext.hidden = true;
 
-    q.options.forEach((opt, i) => {
+    currentOptions.forEach((option, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-secondary";
-      btn.style.textAlign = "left";
-      btn.style.width = "100%";
-      btn.style.padding = "var(--space-3) var(--space-4)";
-      btn.style.justifyContent = "flex-start";
-      btn.innerHTML = `<span style="opacity:0.7;margin-right:var(--space-2);">${String.fromCharCode(65 + i)}.</span>${opt}`;
-      btn.addEventListener("click", () => selectOption(btn, i));
+      btn.className = "btn btn-secondary q-option";
+      btn.setAttribute("aria-label", `Pilihan ${String.fromCharCode(65 + i)}: ${option.text}`);
+      const letter = document.createElement("span");
+      letter.className = "q-option-letter";
+      letter.textContent = String.fromCharCode(65 + i);
+      const text = document.createElement("span");
+      text.className = "q-option-text";
+      text.textContent = option.text;
+      btn.append(letter, text);
+      btn.addEventListener("click", () => selectOption(i));
       qOptions.appendChild(btn);
     });
   };
 
-  const selectOption = (btn, idx) => {
+  const selectOption = (idx) => {
     if (answered) return;
     answered = true;
     const q = QUESTIONS[currentQ];
-    const correct = q.answer;
     const buttons = qOptions.querySelectorAll("button");
-    userAnswers[currentQ] = idx;
+    const correctIndex = currentOptions.findIndex((option) => option.isCorrect);
+    const isCorrect = currentOptions[idx].isCorrect;
 
     buttons.forEach((b, i) => {
       b.disabled = true;
-      if (i === correct) {
-        b.classList.replace("btn-secondary", "btn-primary");
-      } else if (i === idx && i !== correct) {
-        b.classList.add("border-danger");
-      }
+      if (i === correctIndex) b.classList.add("q-option-correct");
+      if (i === idx && !isCorrect) b.classList.add("q-option-wrong");
     });
 
-    const isCorrect = idx === correct;
     if (isCorrect) score++;
-    qFeedbackIcon.textContent = isCorrect ? "&#10003;" : "&#10007;";
-    qFeedbackIcon.style.color = isCorrect ? "var(--color-forest)" : "var(--color-danger)";
+    qFeedback.classList.toggle("is-correct", isCorrect);
+    qFeedback.classList.toggle("is-incorrect", !isCorrect);
+    qFeedbackIcon.textContent = isCorrect ? "✓" : "✕";
+    qFeedbackStatus.textContent = isCorrect ? "Jawaban benar!" : "Jawaban belum tepat";
+    qFeedbackAnswer.textContent = isCorrect
+      ? `Jawaban Anda: ${currentOptions[idx].text}`
+      : `Jawaban yang benar: ${currentOptions[correctIndex].text}`;
     qFeedbackText.textContent = q.feedback;
     qFeedback.hidden = false;
     btnQNext.hidden = false;
@@ -236,7 +249,7 @@ export const mount = (el) => {
     qScreen.hidden = true;
     rScreen.hidden = false;
     const pct = (score / QUESTIONS.length) * 100;
-    rIcon.textContent = pct >= 80 ? "&#10003;" : pct >= 60 ? "&#x270F;" : "&#10007;";
+    rIcon.textContent = pct >= 80 ? "✓" : pct >= 60 ? "✎" : "✕";
     rIcon.style.color = pct >= 80 ? "var(--color-forest)" : pct >= 60 ? "var(--color-primary-dark)" : "var(--color-danger)";
     rTitle.textContent = pct >= 80 ? "Hebat! Penguasaan baik." : pct >= 60 ? "Bagus, teruskan belajar." : "Terus belajar, Anda bisa!";
     rText.textContent = `Anda menjawab benar ${score} dari ${QUESTIONS.length} soal.`;

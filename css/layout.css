@@ -5,7 +5,10 @@
   position: relative;
   width: 100vw;
   height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
   background: var(--color-bg);
   padding-bottom: var(--nav-height);
 }
@@ -51,7 +54,10 @@
   height: 100%;
   display: flex;
   padding: var(--space-6);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-base) var(--ease-standard);
@@ -70,7 +76,46 @@
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+html,
+body,
+.stage,
+.slide,
+.slide-content,
+.modal-body,
+.toc-panel,
+.help-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-light) transparent;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.stage::-webkit-scrollbar,
+.slide::-webkit-scrollbar,
+.slide-content::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar,
+.toc-panel::-webkit-scrollbar,
+.help-panel::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.stage::-webkit-scrollbar-thumb,
+.slide::-webkit-scrollbar-thumb,
+.slide-content::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb,
+.toc-panel::-webkit-scrollbar-thumb,
+.help-panel::-webkit-scrollbar-thumb {
+  background: var(--color-primary-light);
+  border-radius: var(--radius-full);
 }
 
 /* Bottom navigation — minimal (PRD 5.2) */

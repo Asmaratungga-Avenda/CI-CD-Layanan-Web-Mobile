@@ -69,7 +69,7 @@ export const render = () => `
       <p class="text-caption" style="color:var(--color-dark-muted);">Lima soal CI/CD. Pilihan jawaban diacak dan pembahasan muncul setelah setiap jawaban.</p>
     </div>
 
-    <div class="quiz-wrap" id="quizWrap" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;">
+    <div class="quiz-wrap" id="quizWrap" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--space-3);">
       <!-- Quiz start screen -->
       <div class="quiz-screen quiz-start" id="quizStart" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;">
         <div class="text-display" style="color:var(--color-primary);">Kuis CI/CD</div>
@@ -78,7 +78,7 @@ export const render = () => `
       </div>
 
       <!-- Question screen (built dynamically) -->
-      <div class="quiz-screen quiz-question" id="quizQuestion" hidden style="display:flex;flex-direction:column;gap:var(--space-3);min-height:100%;overflow-y:auto;">
+      <div class="quiz-screen quiz-question" id="quizQuestion" hidden style="display:flex;flex-direction:column;gap:var(--space-3);min-height:100%;">
         <div class="quiz-progress-row" style="display:flex;justify-content:space-between;align-items:center;">
           <div class="text-caption" style="color:var(--color-dark-muted);">Soal <span id="qNum">1</span> dari <span id="qTotal">5</span></div>
           <div class="progress-wrap" style="width:140px;">
